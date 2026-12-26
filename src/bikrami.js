@@ -171,11 +171,14 @@ export class Bikrami {
     return null;
   }
 
-  // massia/purnmashi days falling inside [startIso, endIso)
+  // massia/purnmashi days falling inside [startIso, endIso), as the Jantri prints them: a
+  // repeated (vridhi) tithi marks both days; a skipped (kshaya) one marks the day it runs
   lunarDaysInRange(startIso, endIso, tithi) {
     const out = [];
     for (let d = startIso; d < endIso; d = addDays(d, 1)) {
-      if (this.sunriseTithi(d) === tithi) out.push(d);
+      const t = this.sunriseTithi(d);
+      const kshaya = t === tithi - 1 && this.sunriseTithi(addDays(d, 1)) === (tithi % 30) + 1;
+      if (t === tithi || kshaya) out.push(d);
     }
     return out;
   }

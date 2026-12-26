@@ -43,7 +43,8 @@
         "type": "tithi",
         "month": "Chet",
         "paksha": "vadi",
-        "n": 1
+        "n": 1,
+        "beforeAdhik": true
       },
       "note": "The Jantri lists Hola only when it falls early in its year; Hola of Mar 2026 was printed in neither 557 nor 558."
     },

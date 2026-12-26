@@ -1,6 +1,6 @@
 {
   "name": "nanakshahi-jantri",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Nanakshahi calendar (official Jantri) engine: pinned printed-Jantri data with a calibrated drik Bikrami astronomical fallback — sangrands, tithis, Gurpurabs.",
   "type": "module",
   "main": "src/index.js",

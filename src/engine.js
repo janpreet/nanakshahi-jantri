@@ -97,9 +97,14 @@ export class Engine {
 
   // ---- events -------------------------------------------------------------
   computeRuleDate(rule, nsYear, table) {
+    return this.computeRuleDates(rule, nsYear, table)[0] ?? null;
+  }
+
+  // every occurrence inside the year: a tithi near Chet 1 can fall twice (Hola Mahalla)
+  computeRuleDates(rule, nsYear, table) {
     if (rule.type === 'fixedSolar') {
       const date = this.nsToGregorian(rule.month, rule.day, table);
-      return date ? { date, detail: `${rule.day} ${rule.month} (fixed solar date)` } : null;
+      return date ? [{ date, detail: `${rule.day} ${rule.month} (fixed solar date)` }] : [];
     }
     if (rule.type === 'gregorian') {
       // the occurrence inside [Chet 1, next Chet 1)
@@ -107,10 +112,10 @@ export class Engine {
       for (const y of [gy, gy + 1]) {
         const date = `${y}-${String(rule.month).padStart(2, '0')}-${String(rule.day).padStart(2, '0')}`;
         if (date >= table.sangrands.Chet && date < table.nextChet) {
-          return { date, detail: `fixed Gregorian anniversary (${date.slice(5)})` };
+          return [{ date, detail: `fixed Gregorian anniversary (${date.slice(5)})` }];
         }
       }
-      return null;
+      return [];
     }
     if (rule.type === 'tithi') {
       const paksha = rule.paksha === 'purnima' || rule.paksha === 'massia' ? rule.paksha : rule.paksha;
@@ -126,16 +131,17 @@ export class Engine {
       for (let i = 0; i < amanta.length; i++) {
         if (amanta[i].adhika || amanta[i].name !== rule.month) continue;
         const sub = amanta.slice(i);
+        // Hola follows Phagan purnmashi (Holi), so in an adhik-Chet year (2029) it stays before
+        // the leap month; Gurpurabs go after it, as Jantri 558 prints Jeth vadi 8 in 2026
+        if (rule.beforeAdhik && amanta[i - 1]?.adhika) sub[0] = { ...amanta[i], start: amanta[i - 1].start };
         const r = this.bikrami.lunarEventDay(rule.month, paksha, rule.n ?? null, sub, { window: rule.window, tiebreak: rule.tiebreak });
         if (r && r.day >= table.sangrands.Chet && r.day < table.nextChet) hits.push(r);
       }
-      if (!hits.length) return null;
-      const r = hits[0];
       const tithiName = paksha === 'purnima' ? 'purnmashi' : paksha === 'massia' ? 'massia' : `${paksha} ${rule.n}`;
       const windowNote = rule.window ? `, ${rule.window} rule` : '';
-      return { date: r.day, detail: `${rule.month} ${tithiName} (Bikrami tithi${windowNote})${r.kshaya ? ', kshaya' : ''}` };
+      return hits.map(r => ({ date: r.day, detail: `${rule.month} ${tithiName} (Bikrami tithi${windowNote})${r.kshaya ? ', kshaya' : ''}` }));
     }
-    return null; // pinnedOnly
+    return []; // pinnedOnly
   }
 
   eventsForYear(nsYear) {
@@ -163,14 +169,14 @@ export class Engine {
       if (pin && ev.rule.type === 'pinnedOnly') continue; // not printed that year
       if (!pin && ev.rule.type === 'pinnedOnly') continue; // no rule — never guess
       if (pin) continue; // pinned year: only what the Jantri printed (plus overrides)
-      const res = this.computeRuleDate(ev.rule, nsYear, table);
-      if (!res) continue;
-      out.push({
-        ...base, date: res.date, ns: this.gregorianToNs(res.date, table)?.label,
-        status: 'estimated',
-        confidence: ev.confidence === 'est1day' ? 'plus-minus-1-day' : 'normal',
-        detail: res.detail,
-      });
+      for (const res of this.computeRuleDates(ev.rule, nsYear, table)) {
+        out.push({
+          ...base, date: res.date, ns: this.gregorianToNs(res.date, table)?.label,
+          status: 'estimated',
+          confidence: ev.confidence === 'est1day' ? 'plus-minus-1-day' : 'normal',
+          detail: res.detail,
+        });
+      }
     }
 
     // override additions

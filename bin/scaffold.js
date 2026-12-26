@@ -43,7 +43,8 @@ const draft = {
   nextChet: year.nextChet,
   massia: year.lunar.massia,
   purnmashi: year.lunar.purnmashi,
-  events: Object.fromEntries(year.events.map(ev => [ev.id, {
+  // when an event falls twice in the year, keep the first (the one the Jantri prints)
+  events: Object.fromEntries(year.events.filter((ev, i, all) => all.findIndex(e => e.id === ev.id) === i).map(ev => [ev.id, {
     date: ev.date,
     ns: ev.ns,
     src: 'p.?',

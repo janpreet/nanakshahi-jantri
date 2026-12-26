@@ -60,10 +60,8 @@ console.log(`sangrands: ${ok}/12 match`);
 for (const [label, tithi] of [['massia', 30], ['purnmashi', 15]]) {
   if (!pin[label]) continue;
   const comp = engine.bikrami.lunarDaysInRange(table.sangrands.Chet, table.nextChet, tithi);
-  const missing = pin[label].filter(d => !comp.includes(d) && engine.bikrami.sunriseTithi(d) !== tithi - 1);
-  // (a kshaya day prints with sunrise tithi one short — the engine's event logic handles it)
-  const kshaya = pin[label].filter(d => !comp.includes(d)).length - missing.length;
-  console.log(`${label}: ${pin[label].length - missing.length}/${pin[label].length} match${kshaya ? ` (${kshaya} kshaya, expected)` : ''}`);
+  const missing = pin[label].filter(d => !comp.includes(d));
+  console.log(`${label}: ${pin[label].length - missing.length}/${pin[label].length} match`);
   for (const d of missing) { diffs++; console.log(`DIFF ${label}: pinned ${d} is not a computed ${label} day`); }
 }
 

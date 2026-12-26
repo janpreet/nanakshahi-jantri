@@ -22,7 +22,7 @@ This engine instead layers:
 1. **Pinned data** (always wins) — dates extracted digit-by-digit from published Jantris, with
    source page citations. Bundled: **NS 549 (2017-18), 557 (2025-26), 558 (2026-27)**.
 2. **Computed fallback** — a drik astronomical model for any other year, calibrated against every
-   pinned data point: **36/36 sangrands, 25/25 massia+purnmashi, 132/132 tithi events**. Every
+   pinned data point: **36/36 sangrands, 75/75 massia+purnmashi, 132/132 tithi events**. Every
    computed value is tagged `estimated`; events with no reliable rule are never guessed.
 3. **User overrides** — consumer-supplied additions/hides/renames, applied last.
 
@@ -71,7 +71,8 @@ Lower-level building blocks are exported too (`Bikrami`, `sunriseUTC`, `tithiAt`
   forced by the data: 11 of the 36 pinned sangrands fall in that pre-dawn window.
 - **Lunar**: sunrise (udaya) tithi at Amritsar; purnimanta labels over amanta months; the amanta
   month containing the Mesha sankranti is Chet; a sankranti-less month is adhik and skipped;
-  kshaya tithi → the day the tithi runs; vridhi tithi → the first day.
+  kshaya tithi → the day the tithi runs; vridhi tithi → the first day
+  (massia/purnmashi marks: both days, as printed).
 - **Festival rules**: Bandi Chhor Divas = amavasya prevailing at pradosh (later evening when both
   qualify — the Jantri's own choice in the split-Diwali year 2025); Darbar Khalsa (Dussehra) =
   dashami overlapping aparahna (first day when both qualify). Estimated entries for these two
